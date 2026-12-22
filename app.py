@@ -18,10 +18,48 @@ st.set_page_config(
     page_icon="🌿"
 )
 
+# --- ESTILO VISUAL PERSONALIZADO (DEGRADADO + TARJETAS) ---
 st.markdown("""
 <style>
-    div[data-testid="stMetricValue"] { font-size: 1.75rem; font-weight: 700; color: #1B7A4E; }
-    div[data-testid="stMetricLabel"] { font-size: 0.9rem; font-weight: 600; color: #475569; }
+    /* Fondo principal con degradado suave */
+    [data-testid="stAppViewContainer"] {
+        background: linear-gradient(135deg, #F8FAFC 0%, #E6F4EC 55%, #EFF6F3 100%);
+        background-attachment: fixed;
+    }
+
+    /* Barra lateral con degradado sutil */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%);
+    }
+
+    /* Barra superior transparente */
+    [data-testid="stHeader"] {
+        background: rgba(0, 0, 0, 0);
+    }
+
+    /* Tarjetas con borde elevadas */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: rgba(255, 255, 255, 0.88);
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Métricas KPI */
+    div[data-testid="stMetricValue"] {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1B7A4E;
+    }
+    div[data-testid="stMetricLabel"] {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    /* Pestañas más legibles */
+    button[data-baseweb="tab"] {
+        font-weight: 600;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -70,6 +108,17 @@ def save_data(df: pd.DataFrame, table_name: str):
 def safe_filename(name: str) -> str:
     return re.sub(r'[^a-zA-Z0-9._-]', '_', name)
 
+def add_satellite_layer(mapa: folium.Map):
+    """Añade capa satélite gratuita (Esri) + control de capas."""
+    folium.TileLayer(
+        tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        attr="Esri World Imagery",
+        name="Vista Satélite",
+        overlay=False,
+        control=True
+    ).add_to(mapa)
+    folium.LayerControl().add_to(mapa)
+
 # --- MENÚ LATERAL ---
 with st.sidebar:
     st.markdown("### 🏭 Planta HVO (85 kt/año)")
@@ -95,6 +144,7 @@ with st.sidebar:
         menu_icon="diagram-3",
         default_index=0,
         styles={
+            "container": {"background-color": "rgba(255,255,255,0.7)", "border-radius": "10px"},
             "nav-link-selected": {"background-color": "#1B7A4E"},
         }
     )
@@ -136,13 +186,13 @@ if choice == "1. Justificación":
                 fig_dem = go.Figure()
                 fig_dem.add_trace(go.Bar(x=df_mer['anyo'], y=df_mer['demanda_potencial_kt'], name="Demanda Potencial (kt)", marker_color="#1B7A4E"))
                 fig_dem.add_trace(go.Bar(x=df_mer['anyo'], y=df_mer['oferta_nacional_kt'], name="Oferta Nacional (kt)", marker_color="#94A3B8"))
-                fig_dem.update_layout(title="Demanda Potencial vs. Oferta Nacional (kt/año)", barmode="group", height=400, legend=dict(orientation="h", y=-0.2))
+                fig_dem.update_layout(title="Demanda Potencial vs. Oferta Nacional (kt/año)", barmode="group", height=400, legend=dict(orientation="h", y=-0.2), paper_bgcolor="rgba(255,255,255,0.85)")
                 st.plotly_chart(fig_dem, use_container_width=True)
             with col_b:
                 fig_pre = go.Figure()
                 fig_pre.add_trace(go.Scatter(x=df_mer['anyo'], y=df_mer['precio_hvo_eur_t'], name="Precio HVO (€/t)", mode="lines+markers", line=dict(color="#1B7A4E", width=3)))
                 fig_pre.add_trace(go.Scatter(x=df_mer['anyo'], y=df_mer['precio_uco_eur_t'], name="Precio UCO (€/t)", mode="lines+markers", line=dict(color="#D97706", width=3)))
-                fig_pre.update_layout(title="Evolución de Precios UCO vs. HVO (€/t)", height=400, legend=dict(orientation="h", y=-0.2))
+                fig_pre.update_layout(title="Evolución de Precios UCO vs. HVO (€/t)", height=400, legend=dict(orientation="h", y=-0.2), paper_bgcolor="rgba(255,255,255,0.85)")
                 st.plotly_chart(fig_pre, use_container_width=True)
         else:
             st.info("La tabla 'mercado' está vacía.")
@@ -214,6 +264,7 @@ elif choice == "3. Tamaño del Proyecto":
             color_discrete_sequence=["#64748B"]
         )
         fig.add_hline(y=capacidad_kt, line_dash="dash", line_color="#1B7A4E", annotation_text="Capacidad Planta (85 kt/año)")
+        fig.update_layout(paper_bgcolor="rgba(255,255,255,0.85)")
         st.plotly_chart(fig, use_container_width=True)
 
 # ==============================================================================
@@ -263,7 +314,7 @@ elif choice == "4. Estudio de Localización":
                         fill='toself',
                         name=row['candidato']
                     ))
-                fig_radar.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 100])), height=430, title="Perfil Comparativo Normalizado (0–100)")
+                fig_radar.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 100])), height=430, title="Perfil Comparativo Normalizado (0–100)", paper_bgcolor="rgba(255,255,255,0.85)")
                 st.plotly_chart(fig_radar, use_container_width=True)
 
             with col_b:
@@ -273,7 +324,7 @@ elif choice == "4. Estudio de Localización":
                     text='puntuacion_total', title="Ranking Final",
                     color='puntuacion_total', color_continuous_scale="Greens"
                 )
-                fig_bar.update_layout(showlegend=False, coloraxis_showscale=False, height=430)
+                fig_bar.update_layout(showlegend=False, coloraxis_showscale=False, height=430, paper_bgcolor="rgba(255,255,255,0.85)")
                 st.plotly_chart(fig_bar, use_container_width=True)
 
         with tab_mapa:
@@ -294,6 +345,7 @@ elif choice == "4. Estudio de Localización":
                     tooltip=f"{row['candidato']} ({row['puntuacion_total']} pts)",
                     icon=folium.Icon(color="green" if es_ganador else "blue", icon="industry", prefix="fa")
                 ).add_to(m)
+            add_satellite_layer(m)
             st_folium(m, width="100%", height=450, returned_objects=[])
 
         with tab_tabla:
@@ -366,7 +418,7 @@ elif choice == "5. Estudio Técnico":
                     color=["rgba(217,119,6,0.35)", "rgba(2,132,199,0.35)", "rgba(27,122,78,0.45)", "rgba(148,163,184,0.35)"]
                 )
             )])
-            fig_sankey.update_layout(title="Flujo Másico Global de la Planta (t/h)", height=420, font_size=13)
+            fig_sankey.update_layout(title="Flujo Másico Global de la Planta (t/h)", height=420, font_size=13, paper_bgcolor="rgba(255,255,255,0.85)")
             st.plotly_chart(fig_sankey, use_container_width=True)
 
         with tab_edit:
@@ -425,7 +477,7 @@ elif choice == "6. Diagrama de Gantt":
             fig_gantt.update_traces(texttemplate="%{text}%", textposition="inside")
             fig_gantt.update_yaxes(autorange="reversed", title="")
             fig_gantt.update_xaxes(title="Fecha")
-            fig_gantt.update_layout(height=480, legend_title="Fase")
+            fig_gantt.update_layout(height=480, legend_title="Fase", paper_bgcolor="rgba(255,255,255,0.85)")
             st.plotly_chart(fig_gantt, use_container_width=True)
         else:
             st.info("La tabla 'gantt' está vacía. Importa un archivo o añade tareas en la pestaña de edición.")
@@ -623,7 +675,7 @@ elif choice == "7. Anexos":
                         'threshold': {'line': {'color': "#DC2626", 'width': 4}, 'thickness': 0.75, 'value': 65}
                     }
                 ))
-                fig_gauge.update_layout(height=360)
+                fig_gauge.update_layout(height=360, paper_bgcolor="rgba(255,255,255,0.85)")
                 st.plotly_chart(fig_gauge, use_container_width=True)
             with col_c:
                 fig_ef = px.bar(
@@ -634,7 +686,7 @@ elif choice == "7. Anexos":
                     color=['Fósil', 'HVO'],
                     color_discrete_map={'Fósil': '#64748B', 'HVO': '#1B7A4E'}
                 )
-                fig_ef.update_layout(showlegend=False, height=360, xaxis_title="", yaxis_title="g CO₂eq/MJ")
+                fig_ef.update_layout(showlegend=False, height=360, xaxis_title="", yaxis_title="g CO₂eq/MJ", paper_bgcolor="rgba(255,255,255,0.85)")
                 st.plotly_chart(fig_ef, use_container_width=True)
 
             with st.expander("✏️ Editar datos de Impacto Ambiental"):
@@ -656,6 +708,7 @@ elif choice == "7. Anexos":
         folium.Circle(location=centro, radius=radio_alerta, color="#F59E0B", fill=True, fill_opacity=0.18, tooltip=f"Zona de Alerta ({radio_alerta} m)").add_to(m_sev)
         folium.Circle(location=centro, radius=radio_intervencion, color="#DC2626", fill=True, fill_opacity=0.35, tooltip=f"Zona de Intervención ({radio_intervencion} m)").add_to(m_sev)
         folium.Marker(location=centro, tooltip="Planta HVO (Centro de Riesgo)", icon=folium.Icon(color="red", icon="warning", prefix="fa")).add_to(m_sev)
+        add_satellite_layer(m_sev)
         st_folium(m_sev, width="100%", height=450, returned_objects=[])
 
 # ==============================================================================
@@ -807,14 +860,14 @@ elif choice == "9. Presupuesto":
                     title="Distribución del CAPEX por Unidad (k€)",
                     color='coste_capex_k_eur', color_continuous_scale="Greens"
                 )
-                fig_tree.update_layout(height=420)
+                fig_tree.update_layout(height=420, paper_bgcolor="rgba(255,255,255,0.85)")
                 st.plotly_chart(fig_tree, use_container_width=True)
 
             with col_b:
                 fig_comp = go.Figure()
                 fig_comp.add_trace(go.Bar(y=df_pres['equipo'], x=df_pres['coste_capex_k_eur'], name="CAPEX (k€)", orientation='h', marker_color="#1B7A4E"))
                 fig_comp.add_trace(go.Bar(y=df_pres['equipo'], x=df_pres['coste_opex_anual_k_eur'], name="OPEX anual (k€)", orientation='h', marker_color="#F59E0B"))
-                fig_comp.update_layout(title="Comparativa CAPEX vs. OPEX por Unidad", barmode="group", height=420, legend=dict(orientation="h", y=-0.2))
+                fig_comp.update_layout(title="Comparativa CAPEX vs. OPEX por Unidad", barmode="group", height=420, legend=dict(orientation="h", y=-0.2), paper_bgcolor="rgba(255,255,255,0.85)")
                 st.plotly_chart(fig_comp, use_container_width=True)
 
         with tab_edit:
