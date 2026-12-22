@@ -1,0 +1,9 @@
+streamlit
+pandas
+numpy
+pillow
+plotly
+streamlit-option-menu
+folium
+streamlit-folium
+openpyxl
