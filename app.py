@@ -355,11 +355,19 @@ with st.sidebar:
     st.caption("Base de datos: `proyecto_tfg.db`")
 
 # --- ENCABEZADO HERO PRINCIPAL ---
-st.markdown("""
+author_border = "rgba(148, 163, 184, 0.22)" if dark_mode else "rgba(27, 122, 78, 0.18)"
+author_label = "#94A3B8" if dark_mode else "#64748B"
+author_name = "#F8FAFC" if dark_mode else "#0F172A"
+
+st.markdown(f"""
 <div class="hero-box">
     <div class="hero-badge">TFG · Ingeniería Química · UNE 157001</div>
     <h1 class="hero-title">Planta Industrial de Diésel Renovable (HVO)</h1>
     <p class="hero-subtitle">Producción continua de 85.000 t/año a partir de UCO mediante hidrodesoxigenación e integración térmica de vapor</p>
+    <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid {author_border}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <span style="font-size: 0.85rem; color: {author_label};">Universidad de Granada · Grado en Ingeniería Química</span>
+        <span style="font-size: 0.9rem; color: {author_label};">Autor: <strong style="color: {author_name}; letter-spacing: 0.02em;">Diego Mañuico Llamoca</strong></span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
