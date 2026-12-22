@@ -277,7 +277,7 @@ elif choice == "4. Estudio de Localización":
                 st.plotly_chart(fig_bar, use_container_width=True)
 
         with tab_mapa:
-            m = folium.Map(location=[37.0, -4.5], zoom_start=6, tiles="CartoDB positron")
+            m = folium.Map(location=[37.0, -4.5], zoom_start=6, tiles="OpenStreetMap")
             for _, row in df_loc.iterrows():
                 coords = COORDENADAS.get(row['candidato'], (37.18, -6.90))
                 es_ganador = row['candidato'] == ganador['candidato']
@@ -652,7 +652,7 @@ elif choice == "7. Anexos":
         radio_alerta = c_sl2.slider("Radio Zona de Alerta (m)", 100, 1000, 420, step=10)
 
         centro = COORDENADAS['Huelva']
-        m_sev = folium.Map(location=centro, zoom_start=14, tiles="CartoDB positron")
+        m_sev = folium.Map(location=centro, zoom_start=14, tiles="OpenStreetMap")
         folium.Circle(location=centro, radius=radio_alerta, color="#F59E0B", fill=True, fill_opacity=0.18, tooltip=f"Zona de Alerta ({radio_alerta} m)").add_to(m_sev)
         folium.Circle(location=centro, radius=radio_intervencion, color="#DC2626", fill=True, fill_opacity=0.35, tooltip=f"Zona de Intervención ({radio_intervencion} m)").add_to(m_sev)
         folium.Marker(location=centro, tooltip="Planta HVO (Centro de Riesgo)", icon=folium.Icon(color="red", icon="warning", prefix="fa")).add_to(m_sev)
