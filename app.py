@@ -226,7 +226,8 @@ st.markdown(CSS_DARK if dark_mode else CSS_LIGHT, unsafe_allow_html=True)
 # Colores principales según el modo activo
 PRIMARY_COLOR = "#10B981" if dark_mode else "#1B7A4E"
 SECONDARY_COLOR = "#F59E0B" if dark_mode else "#D97706"
-NEUTRAL_COLOR = "#64748B" if dark_mode else "#94A3B8"
+NEUTRAL_COLOR = "#94A3B8" if dark_mode else "#64748B"
+ACCENT_BLUE = "#38BDF8" if dark_mode else "#0284C7"
 SCALE_GREEN = "Emrld" if dark_mode else "Greens"
 
 # --- FUNCIONES DE BASE DE DATOS Y ESTILO ---
@@ -253,24 +254,50 @@ def style_fig(fig: go.Figure) -> go.Figure:
     if dark_mode:
         fig.update_layout(
             template="plotly_dark",
-            paper_bgcolor="rgba(15, 23, 42, 0.72)",
+            paper_bgcolor="rgba(15, 23, 42, 0.80)",
             plot_bgcolor="rgba(0, 0, 0, 0)",
-            font=dict(color="#E2E8F0"),
-            title_font=dict(color="#F8FAFC", size=16),
+            font=dict(color="#F1F5F9", size=13),
+            title_font=dict(color="#FFFFFF", size=16),
+            legend=dict(font=dict(color="#E2E8F0")),
         )
-        fig.update_xaxes(gridcolor="rgba(148, 163, 184, 0.12)", zerolinecolor="rgba(148, 163, 184, 0.2)")
-        fig.update_yaxes(gridcolor="rgba(148, 163, 184, 0.12)", zerolinecolor="rgba(148, 163, 184, 0.2)")
+        fig.update_xaxes(
+            tickfont=dict(color="#CBD5E1"),
+            title_font=dict(color="#F1F5F9"),
+            gridcolor="rgba(148, 163, 184, 0.16)",
+            linecolor="rgba(148, 163, 184, 0.30)",
+            zerolinecolor="rgba(148, 163, 184, 0.25)",
+        )
+        fig.update_yaxes(
+            tickfont=dict(color="#CBD5E1"),
+            title_font=dict(color="#F1F5F9"),
+            gridcolor="rgba(148, 163, 184, 0.16)",
+            linecolor="rgba(148, 163, 184, 0.30)",
+            zerolinecolor="rgba(148, 163, 184, 0.25)",
+        )
     else:
         fig.update_layout(
             template="plotly_white",
-            paper_bgcolor="rgba(255, 255, 255, 0.88)",
+            paper_bgcolor="rgba(255, 255, 255, 0.90)",
             plot_bgcolor="rgba(0, 0, 0, 0)",
-            font=dict(color="#1E293B"),
+            font=dict(color="#1E293B", size=13),
             title_font=dict(color="#0F172A", size=16),
+            legend=dict(font=dict(color="#1E293B")),
         )
-        fig.update_xaxes(gridcolor="rgba(15, 23, 42, 0.08)")
-        fig.update_yaxes(gridcolor="rgba(15, 23, 42, 0.08)")
+        fig.update_xaxes(
+            tickfont=dict(color="#334155"),
+            title_font=dict(color="#0F172A"),
+            gridcolor="rgba(15, 23, 42, 0.08)",
+        )
+        fig.update_yaxes(
+            tickfont=dict(color="#334155"),
+            title_font=dict(color="#0F172A"),
+            gridcolor="rgba(15, 23, 42, 0.08)",
+        )
     return fig
+
+def render_chart(fig: go.Figure, **kwargs):
+    """Muestra la gráfica evitando que Streamlit sobrescriba los colores."""
+    st.plotly_chart(fig, theme=None, **kwargs)
 
 def add_satellite_layer(mapa: folium.Map):
     """Añade capa satélite gratuita (Esri) + control de capas."""
@@ -352,9 +379,15 @@ with st.sidebar:
         styles=menu_styles_dark if dark_mode else menu_styles_light
     )
     st.divider()
-    st.caption("Base de datos: `proyecto_tfg.db`")
+    st.markdown(
+        "<div style='font-size:0.82rem; line-height:1.5;'>"
+        "✍️ <strong>Diego Mañuico Llamoca</strong><br>"
+        "<span style='font-size:0.75rem; opacity:0.75;'>TFG Planta HVO · proyecto_tfg.db</span>"
+        "</div>",
+        unsafe_allow_html=True
+    )
 
-# --- ENCABEZADO HERO PRINCIPAL ---
+# --- ENCABEZADO HERO PRINCIPAL CON FIRMA ---
 author_border = "rgba(148, 163, 184, 0.22)" if dark_mode else "rgba(27, 122, 78, 0.18)"
 author_label = "#94A3B8" if dark_mode else "#64748B"
 author_name = "#F8FAFC" if dark_mode else "#0F172A"
@@ -405,13 +438,13 @@ if choice == "1. Justificación":
                 fig_dem.add_trace(go.Bar(x=df_mer['anyo'], y=df_mer['demanda_potencial_kt'], name="Demanda Potencial (kt)", marker_color=PRIMARY_COLOR))
                 fig_dem.add_trace(go.Bar(x=df_mer['anyo'], y=df_mer['oferta_nacional_kt'], name="Oferta Nacional (kt)", marker_color=NEUTRAL_COLOR))
                 fig_dem.update_layout(title="Demanda Potencial vs. Oferta Nacional (kt/año)", barmode="group", height=400, legend=dict(orientation="h", y=-0.2))
-                st.plotly_chart(style_fig(fig_dem), use_container_width=True)
+                render_chart(style_fig(fig_dem), use_container_width=True)
             with col_b:
                 fig_pre = go.Figure()
                 fig_pre.add_trace(go.Scatter(x=df_mer['anyo'], y=df_mer['precio_hvo_eur_t'], name="Precio HVO (€/t)", mode="lines+markers", line=dict(color=PRIMARY_COLOR, width=3)))
                 fig_pre.add_trace(go.Scatter(x=df_mer['anyo'], y=df_mer['precio_uco_eur_t'], name="Precio UCO (€/t)", mode="lines+markers", line=dict(color=SECONDARY_COLOR, width=3)))
                 fig_pre.update_layout(title="Evolución de Precios UCO vs. HVO (€/t)", height=400, legend=dict(orientation="h", y=-0.2))
-                st.plotly_chart(style_fig(fig_pre), use_container_width=True)
+                render_chart(style_fig(fig_pre), use_container_width=True)
         else:
             st.info("La tabla 'mercado' está vacía.")
 
@@ -479,10 +512,17 @@ elif choice == "3. Tamaño del Proyecto":
             df_mer, x='anyo', y='deficit_kt',
             title="Déficit Nacional Proyectado vs. Capacidad de la Planta (85 kt/año)",
             labels={'anyo': 'Año', 'deficit_kt': 'Déficit (kt/año)'},
-            color_discrete_sequence=["#475569" if dark_mode else "#64748B"]
+            color_discrete_sequence=[ACCENT_BLUE if dark_mode else "#64748B"]
         )
-        fig.add_hline(y=capacidad_kt, line_dash="dash", line_color=PRIMARY_COLOR, annotation_text="Capacidad Planta (85 kt/año)")
-        st.plotly_chart(style_fig(fig), use_container_width=True)
+        fig.add_hline(
+            y=capacidad_kt,
+            line_dash="dash",
+            line_color=PRIMARY_COLOR,
+            line_width=2.5,
+            annotation_text="Capacidad Planta (85 kt/año)",
+            annotation_font_color="#F8FAFC" if dark_mode else "#0F172A"
+        )
+        render_chart(style_fig(fig), use_container_width=True)
 
 # ==============================================================================
 # 4. ESTUDIO DE LOCALIZACIÓN
@@ -531,17 +571,18 @@ elif choice == "4. Estudio de Localización":
                         fill='toself',
                         name=row['candidato']
                     ))
-                grid_col = "rgba(148,163,184,0.22)" if dark_mode else "rgba(15,23,42,0.12)"
+                grid_col = "rgba(148,163,184,0.25)" if dark_mode else "rgba(15,23,42,0.12)"
+                tick_col = "#E2E8F0" if dark_mode else "#1E293B"
                 fig_radar.update_layout(
                     polar=dict(
                         bgcolor="rgba(0,0,0,0)",
-                        radialaxis=dict(visible=True, range=[0, 100], gridcolor=grid_col),
-                        angularaxis=dict(gridcolor=grid_col)
+                        radialaxis=dict(visible=True, range=[0, 100], gridcolor=grid_col, tickfont=dict(color=tick_col)),
+                        angularaxis=dict(gridcolor=grid_col, tickfont=dict(color=tick_col))
                     ),
                     height=430,
                     title="Perfil Comparativo Normalizado (0–100)"
                 )
-                st.plotly_chart(style_fig(fig_radar), use_container_width=True)
+                render_chart(style_fig(fig_radar), use_container_width=True)
 
             with col_b:
                 fig_bar = px.bar(
@@ -551,7 +592,7 @@ elif choice == "4. Estudio de Localización":
                     color='puntuacion_total', color_continuous_scale=SCALE_GREEN
                 )
                 fig_bar.update_layout(showlegend=False, coloraxis_showscale=False, height=430)
-                st.plotly_chart(style_fig(fig_bar), use_container_width=True)
+                render_chart(style_fig(fig_bar), use_container_width=True)
 
         with tab_mapa:
             m = folium.Map(location=[37.0, -4.5], zoom_start=6, tiles="OpenStreetMap")
@@ -628,7 +669,7 @@ elif choice == "5. Estudio Técnico":
             fig_sankey = go.Figure(data=[go.Sankey(
                 node=dict(
                     pad=20, thickness=25,
-                    line=dict(color="rgba(255,255,255,0.2)", width=0.5),
+                    line=dict(color="rgba(255,255,255,0.25)", width=0.5),
                     label=[
                         f"UCO ({uco:.2f} t/h)",
                         f"Hidrógeno ({h2_t:.2f} t/h)",
@@ -636,17 +677,17 @@ elif choice == "5. Estudio Técnico":
                         f"Diésel HVO ({hvo:.2f} t/h)",
                         f"Agua, CO₂ y Gases Ligeros ({subproductos:.2f} t/h)"
                     ],
-                    color=[SECONDARY_COLOR, "#38BDF8" if dark_mode else "#0284C7", "#334155", PRIMARY_COLOR, NEUTRAL_COLOR]
+                    color=[SECONDARY_COLOR, ACCENT_BLUE, "#475569", PRIMARY_COLOR, NEUTRAL_COLOR]
                 ),
                 link=dict(
                     source=[0, 1, 2, 2],
                     target=[2, 2, 3, 4],
                     value=[uco, h2_t, hvo, subproductos],
-                    color=["rgba(245,158,11,0.35)", "rgba(56,189,248,0.35)", "rgba(16,185,129,0.45)", "rgba(100,116,139,0.35)"]
+                    color=["rgba(245,158,11,0.40)", "rgba(56,189,248,0.40)", "rgba(16,185,129,0.50)", "rgba(148,163,184,0.40)"]
                 )
             )])
             fig_sankey.update_layout(title="Flujo Másico Global de la Planta (t/h)", height=420, font_size=13)
-            st.plotly_chart(style_fig(fig_sankey), use_container_width=True)
+            render_chart(style_fig(fig_sankey), use_container_width=True)
 
         with tab_edit:
             edited_bal = st.data_editor(df_bal, num_rows="dynamic", use_container_width=True, disabled=["id"])
@@ -702,7 +743,7 @@ elif choice == "6. Diagrama de Gantt":
             fig_gantt.update_yaxes(autorange="reversed", title="")
             fig_gantt.update_xaxes(title="Fecha")
             fig_gantt.update_layout(height=480, legend_title="Fase")
-            st.plotly_chart(style_fig(fig_gantt), use_container_width=True)
+            render_chart(style_fig(fig_gantt), use_container_width=True)
         else:
             st.info("La tabla 'gantt' está vacía. Importa un archivo o añade tareas en la pestaña de edición.")
 
@@ -742,7 +783,7 @@ elif choice == "6. Diagrama de Gantt":
                 fig_gi = px.imshow(np.array(img_obj))
                 fig_gi.update_xaxes(showticklabels=False).update_yaxes(showticklabels=False)
                 fig_gi.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=560)
-                st.plotly_chart(style_fig(fig_gi), use_container_width=True)
+                render_chart(style_fig(fig_gi), use_container_width=True)
             else:
                 st.image(ruta_img, use_container_width=True)
         elif not os.path.exists(pdf_guardado):
@@ -894,14 +935,14 @@ elif choice == "7. Anexos":
                     delta={'reference': 65, 'suffix': '% vs RED III'},
                     title={'text': "% Reducción de Emisiones GEI"},
                     gauge={
-                        'axis': {'range': [0, 100]},
+                        'axis': {'range': [0, 100], 'tickcolor': "#CBD5E1" if dark_mode else "#334155"},
                         'bar': {'color': PRIMARY_COLOR},
                         'bgcolor': "rgba(30, 41, 59, 0.8)" if dark_mode else "rgba(226, 232, 240, 0.8)",
                         'threshold': {'line': {'color': "#EF4444", 'width': 4}, 'thickness': 0.75, 'value': 65}
                     }
                 ))
                 fig_gauge.update_layout(height=360)
-                st.plotly_chart(style_fig(fig_gauge), use_container_width=True)
+                render_chart(style_fig(fig_gauge), use_container_width=True)
             with col_c:
                 fig_ef = px.bar(
                     x=['Diésel Fósil (Base)', 'Diésel Renovable (HVO)'],
@@ -909,10 +950,10 @@ elif choice == "7. Anexos":
                     text=[f"{base:.1f}", f"{hvo_f:.1f}"],
                     title="Factor de Emisión (g CO₂eq/MJ)",
                     color=['Fósil', 'HVO'],
-                    color_discrete_map={'Fósil': '#64748B', 'HVO': PRIMARY_COLOR}
+                    color_discrete_map={'Fósil': NEUTRAL_COLOR, 'HVO': PRIMARY_COLOR}
                 )
                 fig_ef.update_layout(showlegend=False, height=360, xaxis_title="", yaxis_title="g CO₂eq/MJ")
-                st.plotly_chart(style_fig(fig_ef), use_container_width=True)
+                render_chart(style_fig(fig_ef), use_container_width=True)
 
             with st.expander("✏️ Editar datos de Impacto Ambiental"):
                 edited_imp = st.data_editor(df_imp, num_rows="dynamic", use_container_width=True, disabled=["id"])
@@ -997,7 +1038,7 @@ elif choice == "8. Planos":
                                 fig_img = px.imshow(np.array(img))
                                 fig_img.update_xaxes(showticklabels=False).update_yaxes(showticklabels=False)
                                 fig_img.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=580)
-                                st.plotly_chart(style_fig(fig_img), use_container_width=True, key=f"zoom_{p['id']}")
+                                render_chart(style_fig(fig_img), use_container_width=True, key=f"zoom_{p['id']}")
                             else:
                                 st.image(p['ruta_imagen'], use_container_width=True)
                         else:
@@ -1086,14 +1127,14 @@ elif choice == "9. Presupuesto":
                     color='coste_capex_k_eur', color_continuous_scale=SCALE_GREEN
                 )
                 fig_tree.update_layout(height=420)
-                st.plotly_chart(style_fig(fig_tree), use_container_width=True)
+                render_chart(style_fig(fig_tree), use_container_width=True)
 
             with col_b:
                 fig_comp = go.Figure()
                 fig_comp.add_trace(go.Bar(y=df_pres['equipo'], x=df_pres['coste_capex_k_eur'], name="CAPEX (k€)", orientation='h', marker_color=PRIMARY_COLOR))
                 fig_comp.add_trace(go.Bar(y=df_pres['equipo'], x=df_pres['coste_opex_anual_k_eur'], name="OPEX anual (k€)", orientation='h', marker_color=SECONDARY_COLOR))
                 fig_comp.update_layout(title="Comparativa CAPEX vs. OPEX por Unidad", barmode="group", height=420, legend=dict(orientation="h", y=-0.2))
-                st.plotly_chart(style_fig(fig_comp), use_container_width=True)
+                render_chart(style_fig(fig_comp), use_container_width=True)
 
         with tab_edit:
             st.dataframe(
