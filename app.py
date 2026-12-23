@@ -145,7 +145,6 @@ CSS_DARK = f"""
     [data-testid="collapsedControl"] svg {{
         color: #34D399 !important;
         fill: #34D399 !important;
-    }}
 
     }}
         section[data-testid="stSidebar"],
