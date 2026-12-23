@@ -148,10 +148,14 @@ CSS_DARK = f"""
     }}
 
     }}
-    [data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, #0F172A 0%, #0B1120 100%);
-        border-right: 1px solid rgba(148, 163, 184, 0.14);
+        section[data-testid="stSidebar"],
+    section[data-testid="stSidebar"] > div:first-child,
+    [data-testid="stSidebarContent"] {{
+        background: linear-gradient(180deg, #0F172A 0%, #0B1120 100%) !important;
+        background-color: #0F172A !important;
+        border-right: 1px solid rgba(148, 163, 184, 0.14) !important;
     }}
+
     [data-testid="stSidebar"] * {{
         color: #E2E8F0;
     }}
