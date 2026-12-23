@@ -121,12 +121,32 @@ CSS_DARK = f"""
         background: rgba(11, 17, 32, 0.92) !important;
         backdrop-filter: blur(8px);
     }}
-    [data-testid="stExpandSidebarButton"] button,
-    [data-testid="collapsedControl"] {{
+        /* Iconos generales de la cabecera visibles en modo oscuro */
+    [data-testid="stHeader"] button,
+    [data-testid="stHeader"] span,
+    [data-testid="stHeader"] svg {{
         color: #E2E8F0 !important;
-        background: rgba(30, 41, 59, 0.88) !important;
-        border: 1px solid rgba(148, 163, 184, 0.32) !important;
+        fill: #E2E8F0 !important;
+    }}
+
+    /* Botón >> del menú lateral siempre visible y destacado en reposo */
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="stExpandSidebarButton"] button,
+    [data-testid="stSidebarCollapsedControl"] button,
+    [data-testid="collapsedControl"] {{
+        background-color: rgba(30, 41, 59, 0.92) !important;
+        border: 1px solid rgba(52, 211, 153, 0.45) !important;
         border-radius: 8px !important;
+    }}
+    [data-testid="stExpandSidebarButton"] span,
+    [data-testid="stExpandSidebarButton"] svg,
+    [data-testid="stSidebarCollapsedControl"] span,
+    [data-testid="stSidebarCollapsedControl"] svg,
+    [data-testid="collapsedControl"] svg {{
+        color: #34D399 !important;
+        fill: #34D399 !important;
+    }}
+
     }}
     [data-testid="stSidebar"] {{
         background: linear-gradient(180deg, #0F172A 0%, #0B1120 100%);
