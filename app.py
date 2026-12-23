@@ -46,6 +46,15 @@ CATEGORIAS_PLANOS = [
     "13. Planos de iluminación",
 ]
 
+# --- FORMATEO NUMÉRICO ESPAÑOL ---
+def fmt_es(valor: float, decimales: int = 0) -> str:
+    texto = f"{valor:,.{decimales}f}"
+    return texto.replace(",", "X").replace(".", ",").replace("X", ".")
+
+def acortar(texto: str, max_len: int = 22) -> str:
+    texto = str(texto).strip()
+    return texto if len(texto) <= max_len else texto[:max_len - 1].rstrip() + "…"
+
 # --- INTERRUPTOR DE TEMA EN BARRA LATERAL ---
 with st.sidebar:
     st.markdown("### 🏭 Planta HVO (85 kt/año)")
@@ -53,60 +62,126 @@ with st.sidebar:
     dark_mode = st.toggle("🌙 Modo Oscuro", value=True)
     st.divider()
 
-# --- ESTILOS CSS DINÁMICOS (OSCURO / CLARO + TÍTULO DESTACADO) ---
-CSS_DARK = """
+# --- ESTILOS CSS DINÁMICOS (OSCURO / CLARO + RESPONSIVE MÓVIL) ---
+CSS_COMMON = """
+    .block-container {
+        padding-top: 3.5rem !important;
+    }
+    section[data-testid="stSidebar"] iframe {
+        background: transparent !important;
+        border-radius: 12px;
+    }
+    button[data-baseweb="tab-border"],
+    div[data-testid="stTabs"] button[aria-label*="scroll"],
+    div[data-testid="stTabs"] [role="tablist"] {
+        background: transparent !important;
+    }
+    @media (max-width: 640px) {
+        .block-container {
+            padding-top: 3.8rem !important;
+            padding-left: 0.85rem !important;
+            padding-right: 0.85rem !important;
+        }
+        .hero-box {
+            padding: 1.05rem 1.1rem !important;
+            margin-bottom: 1rem !important;
+        }
+        .hero-badge {
+            font-size: 0.7rem !important;
+            padding: 0.2rem 0.6rem !important;
+        }
+        .hero-title {
+            font-size: 1.55rem !important;
+            line-height: 1.2 !important;
+        }
+        .hero-subtitle {
+            font-size: 0.88rem !important;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.35rem !important;
+        }
+        div[data-testid="stMetricValue"] > div {
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+            line-height: 1.2 !important;
+        }
+    }
+"""
+
+CSS_DARK = f"""
 <style>
-    [data-testid="stAppViewContainer"] {
+    {CSS_COMMON}
+    [data-testid="stAppViewContainer"] {{
         background: radial-gradient(circle at 15% 10%, #09261E 0%, #0B1120 45%, #070B14 100%);
         background-attachment: fixed;
         color: #F1F5F9;
-    }
-    [data-testid="stSidebar"] {
+    }}
+    [data-testid="stHeader"] {{
+        background: rgba(11, 17, 32, 0.92) !important;
+        backdrop-filter: blur(8px);
+    }}
+    [data-testid="stExpandSidebarButton"] button,
+    [data-testid="collapsedControl"] {{
+        color: #E2E8F0 !important;
+        background: rgba(30, 41, 59, 0.88) !important;
+        border: 1px solid rgba(148, 163, 184, 0.32) !important;
+        border-radius: 8px !important;
+    }}
+    [data-testid="stSidebar"] {{
         background: linear-gradient(180deg, #0F172A 0%, #0B1120 100%);
         border-right: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    [data-testid="stSidebar"] * {
+    }}
+    [data-testid="stSidebar"] * {{
         color: #E2E8F0;
-    }
-    [data-testid="stHeader"] {
-        background: rgba(0, 0, 0, 0);
-    }
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: rgba(15, 23, 42, 0.75);
+    }}
+    [data-testid="stVerticalBlockBorderWrapper"] {{
+        background-color: rgba(15, 23, 42, 0.78);
         backdrop-filter: blur(10px);
         border: 1px solid rgba(148, 163, 184, 0.18) !important;
         border-radius: 12px;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-    }
-    h1, h2, h3, h4, h5, p, li, label, .stMarkdown {
+    }}
+    h1, h2, h3, h4, h5, p, li, label, .stMarkdown {{
         color: #E2E8F0;
-    }
-    div[data-testid="stMetricValue"] {
+    }}
+    div[data-testid="stMetricValue"] {{
         font-size: 1.75rem;
         font-weight: 700;
         color: #34D399 !important;
-    }
-    div[data-testid="stMetricLabel"] {
+    }}
+    div[data-testid="stMetricLabel"] {{
         font-size: 0.9rem;
         font-weight: 600;
         color: #94A3B8 !important;
-    }
-    button[data-baseweb="tab"] {
+    }}
+    [data-testid="stMetricDelta"] {{
+        background-color: rgba(16, 185, 129, 0.16) !important;
+        color: #6EE7B7 !important;
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 999px;
+        padding: 2px 10px;
+        width: fit-content;
+    }}
+    [data-testid="stMetricDelta"] svg {{
+        fill: #6EE7B7 !important;
+    }}
+    button[data-baseweb="tab"] {{
         font-weight: 600;
         color: #94A3B8 !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"] {
+    }}
+    button[data-baseweb="tab"][aria-selected="true"] {{
         color: #34D399 !important;
-    }
-    .hero-box {
+    }}
+    .hero-box {{
         padding: 1.6rem 2rem;
         margin-bottom: 1.5rem;
         border-radius: 16px;
         background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(15, 23, 42, 0.85) 65%);
         border: 1px solid rgba(52, 211, 153, 0.30);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    .hero-badge {
+    }}
+    .hero-badge {{
         display: inline-block;
         padding: 0.25rem 0.75rem;
         margin-bottom: 0.6rem;
@@ -118,78 +193,87 @@ CSS_DARK = """
         background: rgba(16, 185, 129, 0.15);
         border: 1px solid rgba(52, 211, 153, 0.35);
         border-radius: 999px;
-    }
-    .hero-title {
-        font-size: clamp(2.1rem, 4vw, 3.3rem);
+    }}
+    .hero-title {{
+        font-size: clamp(2.0rem, 3.8vw, 3.2rem);
         font-weight: 800;
-        line-height: 1.12;
+        line-height: 1.14;
         letter-spacing: -0.03em;
         margin: 0;
         background: linear-gradient(90deg, #FFFFFF 0%, #A7F3D0 55%, #34D399 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-    }
-    .hero-subtitle {
+    }}
+    .hero-subtitle {{
         margin-top: 0.55rem;
         margin-bottom: 0;
-        font-size: 1.02rem;
+        font-size: 1.0rem;
         color: #94A3B8;
-    }
+    }}
 </style>
 """
 
-CSS_LIGHT = """
+CSS_LIGHT = f"""
 <style>
-    [data-testid="stAppViewContainer"] {
+    {CSS_COMMON}
+    [data-testid="stAppViewContainer"] {{
         background: linear-gradient(135deg, #F8FAFC 0%, #E6F4EC 55%, #EFF6F3 100%);
         background-attachment: fixed;
         color: #1E293B;
-    }
-    [data-testid="stSidebar"] {
+    }}
+    [data-testid="stHeader"] {{
+        background: rgba(248, 250, 252, 0.92) !important;
+        backdrop-filter: blur(8px);
+    }}
+    [data-testid="stExpandSidebarButton"] button,
+    [data-testid="collapsedControl"] {{
+        color: #0F172A !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid rgba(15, 23, 42, 0.15) !important;
+        border-radius: 8px !important;
+    }}
+    [data-testid="stSidebar"] {{
         background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%);
         border-right: 1px solid rgba(15, 23, 42, 0.08);
-    }
-    [data-testid="stSidebar"] * {
+    }}
+    [data-testid="stSidebar"] * {{
         color: #1E293B;
-    }
-    [data-testid="stHeader"] {
-        background: rgba(0, 0, 0, 0);
-    }
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: rgba(255, 255, 255, 0.88);
+    }}
+    [data-testid="stVerticalBlockBorderWrapper"] {{
+        background-color: rgba(255, 255, 255, 0.90);
         border: 1px solid rgba(15, 23, 42, 0.08) !important;
         border-radius: 12px;
         box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
-    }
-    h1, h2, h3, h4, h5, p, li, label, .stMarkdown {
+    }}
+    h1, h2, h3, h4, h5, p, li, label, .stMarkdown {{
         color: #1E293B;
-    }
-    div[data-testid="stMetricValue"] {
+    }}
+    div[data-testid="stMetricValue"] {{
         font-size: 1.75rem;
         font-weight: 700;
         color: #1B7A4E !important;
-    }
-    div[data-testid="stMetricLabel"] {
+    }}
+    div[data-testid="stMetricLabel"] {{
         font-size: 0.9rem;
         font-weight: 600;
         color: #475569 !important;
-    }
-    button[data-baseweb="tab"] {
+    }}
+    button[data-baseweb="tab"] {{
         font-weight: 600;
         color: #475569 !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"] {
+    }}
+    button[data-baseweb="tab"][aria-selected="true"] {{
         color: #1B7A4E !important;
-    }
-    .hero-box {
+    }}
+    .hero-box {{
         padding: 1.6rem 2rem;
         margin-bottom: 1.5rem;
         border-radius: 16px;
         background: linear-gradient(135deg, #FFFFFF 0%, #E6F4EC 100%);
         border: 1px solid rgba(27, 122, 78, 0.22);
         box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
-    }
-    .hero-badge {
+    }}
+    .hero-badge {{
         display: inline-block;
         padding: 0.25rem 0.75rem;
         margin-bottom: 0.6rem;
@@ -201,23 +285,23 @@ CSS_LIGHT = """
         background: rgba(27, 122, 78, 0.10);
         border: 1px solid rgba(27, 122, 78, 0.25);
         border-radius: 999px;
-    }
-    .hero-title {
-        font-size: clamp(2.1rem, 4vw, 3.3rem);
+    }}
+    .hero-title {{
+        font-size: clamp(2.0rem, 3.8vw, 3.2rem);
         font-weight: 800;
-        line-height: 1.12;
+        line-height: 1.14;
         letter-spacing: -0.03em;
         margin: 0;
         background: linear-gradient(90deg, #0F172A 0%, #1B7A4E 70%, #10B981 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-    }
-    .hero-subtitle {
+    }}
+    .hero-subtitle {{
         margin-top: 0.55rem;
         margin-bottom: 0;
-        font-size: 1.02rem;
+        font-size: 1.0rem;
         color: #475569;
-    }
+    }}
 </style>
 """
 
@@ -230,7 +314,7 @@ NEUTRAL_COLOR = "#94A3B8" if dark_mode else "#64748B"
 ACCENT_BLUE = "#38BDF8" if dark_mode else "#0284C7"
 SCALE_GREEN = "Emrld" if dark_mode else "Greens"
 
-# --- FUNCIONES DE BASE DE DATOS Y ESTILO ---
+# --- FUNCIONES DE BASE DE DATOS Y GRÁFICAS ---
 def load_data(table_name: str) -> pd.DataFrame:
     try:
         with sqlite3.connect(DB_PATH) as conn:
@@ -250,15 +334,15 @@ def safe_filename(name: str) -> str:
     return re.sub(r'[^a-zA-Z0-9._-]', '_', name)
 
 def style_fig(fig: go.Figure) -> go.Figure:
-    """Adapta automáticamente cualquier gráfica Plotly al modo oscuro o claro."""
+    """Adapta cualquier gráfica Plotly al modo oscuro/claro y a pantallas móviles."""
     if dark_mode:
         fig.update_layout(
             template="plotly_dark",
-            paper_bgcolor="rgba(15, 23, 42, 0.80)",
+            paper_bgcolor="rgba(15, 23, 42, 0.82)",
             plot_bgcolor="rgba(0, 0, 0, 0)",
-            font=dict(color="#F1F5F9", size=13),
-            title_font=dict(color="#FFFFFF", size=16),
-            legend=dict(font=dict(color="#E2E8F0")),
+            font=dict(color="#F1F5F9", size=12),
+            title_font=dict(color="#FFFFFF", size=15),
+            legend=dict(font=dict(color="#E2E8F0", size=11)),
         )
         fig.update_xaxes(
             tickfont=dict(color="#CBD5E1"),
@@ -277,11 +361,11 @@ def style_fig(fig: go.Figure) -> go.Figure:
     else:
         fig.update_layout(
             template="plotly_white",
-            paper_bgcolor="rgba(255, 255, 255, 0.90)",
+            paper_bgcolor="rgba(255, 255, 255, 0.92)",
             plot_bgcolor="rgba(0, 0, 0, 0)",
-            font=dict(color="#1E293B", size=13),
-            title_font=dict(color="#0F172A", size=16),
-            legend=dict(font=dict(color="#1E293B")),
+            font=dict(color="#1E293B", size=12),
+            title_font=dict(color="#0F172A", size=15),
+            legend=dict(font=dict(color="#1E293B", size=11)),
         )
         fig.update_xaxes(
             tickfont=dict(color="#334155"),
@@ -310,12 +394,12 @@ def add_satellite_layer(mapa: folium.Map):
     ).add_to(mapa)
     folium.LayerControl().add_to(mapa)
 
-# --- MENÚ LATERAL ---
+# --- MENÚ LATERAL (SIN ESQUINAS BLANCAS EN MODO OSCURO) ---
 menu_styles_dark = {
     "container": {
-        "background-color": "rgba(15, 23, 42, 0.85)",
+        "background-color": "#0F172A",
         "border": "1px solid rgba(148, 163, 184, 0.15)",
-        "border-radius": "10px",
+        "border-radius": "0px",
         "padding": "6px"
     },
     "menu-title": {"color": "#F8FAFC", "font-size": "0.95rem"},
@@ -335,9 +419,9 @@ menu_styles_dark = {
 
 menu_styles_light = {
     "container": {
-        "background-color": "rgba(255, 255, 255, 0.80)",
+        "background-color": "#F1F5F9",
         "border": "1px solid rgba(15, 23, 42, 0.08)",
-        "border-radius": "10px",
+        "border-radius": "0px",
         "padding": "6px"
     },
     "menu-title": {"color": "#0F172A", "font-size": "0.95rem"},
@@ -397,9 +481,9 @@ st.markdown(f"""
     <div class="hero-badge">TFG · Ingeniería Química · UNE 157001</div>
     <h1 class="hero-title">Planta Industrial de Diésel Renovable (HVO)</h1>
     <p class="hero-subtitle">Producción continua de 85.000 t/año a partir de UCO mediante hidrodesoxigenación e integración térmica de vapor</p>
-    <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid {author_border}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-        <span style="font-size: 0.85rem; color: {author_label};">Universidad de Granada · Grado en Ingeniería Química</span>
-        <span style="font-size: 0.9rem; color: {author_label};">Autor: <strong style="color: {author_name}; letter-spacing: 0.02em;">Diego Mañuico Llamoca</strong></span>
+    <div style="margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px solid {author_border}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
+        <span style="font-size: 0.83rem; color: {author_label};">Universidad de Granada · Grado en Ingeniería Química</span>
+        <span style="font-size: 0.88rem; color: {author_label};">Autor: <strong style="color: {author_name}; letter-spacing: 0.02em;">Diego Mañuico Llamoca</strong></span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -425,25 +509,40 @@ if choice == "1. Justificación":
             if not df_mer.empty:
                 ult = df_mer.sort_values('anyo').iloc[-1]
                 margen = ult['precio_hvo_eur_t'] - ult['precio_uco_eur_t']
-                st.metric(f"Margen Bruto HVO–UCO ({int(ult['anyo'])})", f"{margen:,.0f} €/t", f"HVO: {ult['precio_hvo_eur_t']:,.0f} €/t")
+                st.metric(
+                    f"Margen Bruto HVO–UCO ({int(ult['anyo'])})",
+                    f"{fmt_es(margen)} €/t",
+                    f"HVO: {fmt_es(ult['precio_hvo_eur_t'])} €/t"
+                )
             else:
                 st.info("Sin datos de mercado.")
 
-    tab_graf, tab_edit = st.tabs(["📊 Gráficos de Mercado", "✏️ Datos y Edición"])
+    tab_graf, tab_edit = st.tabs(["📊 Gráficos", "✏️ Datos"])
     with tab_graf:
         if not df_mer.empty:
             col_a, col_b = st.columns(2)
             with col_a:
                 fig_dem = go.Figure()
-                fig_dem.add_trace(go.Bar(x=df_mer['anyo'], y=df_mer['demanda_potencial_kt'], name="Demanda Potencial (kt)", marker_color=PRIMARY_COLOR))
-                fig_dem.add_trace(go.Bar(x=df_mer['anyo'], y=df_mer['oferta_nacional_kt'], name="Oferta Nacional (kt)", marker_color=NEUTRAL_COLOR))
-                fig_dem.update_layout(title="Demanda Potencial vs. Oferta Nacional (kt/año)", barmode="group", height=400, legend=dict(orientation="h", y=-0.2))
+                fig_dem.add_trace(go.Bar(x=df_mer['anyo'], y=df_mer['demanda_potencial_kt'], name="Demanda (kt)", marker_color=PRIMARY_COLOR))
+                fig_dem.add_trace(go.Bar(x=df_mer['anyo'], y=df_mer['oferta_nacional_kt'], name="Oferta (kt)", marker_color=NEUTRAL_COLOR))
+                fig_dem.update_layout(
+                    title=dict(text="Demanda Potencial vs.<br>Oferta Nacional (kt/año)", x=0.02),
+                    barmode="group",
+                    height=390,
+                    margin=dict(l=35, r=15, t=65, b=55),
+                    legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="center", x=0.5)
+                )
                 render_chart(style_fig(fig_dem), use_container_width=True)
             with col_b:
                 fig_pre = go.Figure()
-                fig_pre.add_trace(go.Scatter(x=df_mer['anyo'], y=df_mer['precio_hvo_eur_t'], name="Precio HVO (€/t)", mode="lines+markers", line=dict(color=PRIMARY_COLOR, width=3)))
-                fig_pre.add_trace(go.Scatter(x=df_mer['anyo'], y=df_mer['precio_uco_eur_t'], name="Precio UCO (€/t)", mode="lines+markers", line=dict(color=SECONDARY_COLOR, width=3)))
-                fig_pre.update_layout(title="Evolución de Precios UCO vs. HVO (€/t)", height=400, legend=dict(orientation="h", y=-0.2))
+                fig_pre.add_trace(go.Scatter(x=df_mer['anyo'], y=df_mer['precio_hvo_eur_t'], name="HVO (€/t)", mode="lines+markers", line=dict(color=PRIMARY_COLOR, width=3)))
+                fig_pre.add_trace(go.Scatter(x=df_mer['anyo'], y=df_mer['precio_uco_eur_t'], name="UCO (€/t)", mode="lines+markers", line=dict(color=SECONDARY_COLOR, width=3)))
+                fig_pre.update_layout(
+                    title=dict(text="Evolución de Precios<br>UCO vs. HVO (€/t)", x=0.02),
+                    height=390,
+                    margin=dict(l=40, r=15, t=65, b=55),
+                    legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="center", x=0.5)
+                )
                 render_chart(style_fig(fig_pre), use_container_width=True)
         else:
             st.info("La tabla 'mercado' está vacía.")
@@ -489,20 +588,20 @@ elif choice == "3. Tamaño del Proyecto":
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         with st.container(border=True):
-            st.metric("Capacidad Nominal", "85.000 t/año")
+            st.metric("Capacidad Nominal", f"{fmt_es(capacidad_kt * 1000)} t/año")
     with k2:
         with st.container(border=True):
-            st.metric("Horas de Operación", f"{horas_anyo:,} h/año")
+            st.metric("Horas de Operación", f"{fmt_es(horas_anyo)} h/año")
     with k3:
         with st.container(border=True):
-            st.metric("Producción Horaria", f"{(capacidad_kt*1000)/horas_anyo:.2f} t/h")
+            st.metric("Producción Horaria", f"{fmt_es((capacidad_kt * 1000) / horas_anyo, 2)} t/h")
     with k4:
         df_mer = load_data('mercado')
         with st.container(border=True):
             if not df_mer.empty:
                 deficit_2030 = (df_mer['demanda_potencial_kt'] - df_mer['oferta_nacional_kt']).iloc[-1]
                 cuota = (capacidad_kt / deficit_2030 * 100) if deficit_2030 > 0 else 0
-                st.metric("Cobertura Déficit 2030", f"{cuota:.1f} %")
+                st.metric("Cobertura Déficit 2030", f"{fmt_es(cuota, 1)} %")
             else:
                 st.metric("Cobertura Déficit", "N/D")
 
@@ -510,16 +609,20 @@ elif choice == "3. Tamaño del Proyecto":
         df_mer['deficit_kt'] = df_mer['demanda_potencial_kt'] - df_mer['oferta_nacional_kt']
         fig = px.bar(
             df_mer, x='anyo', y='deficit_kt',
-            title="Déficit Nacional Proyectado vs. Capacidad de la Planta (85 kt/año)",
             labels={'anyo': 'Año', 'deficit_kt': 'Déficit (kt/año)'},
             color_discrete_sequence=[ACCENT_BLUE if dark_mode else "#64748B"]
+        )
+        fig.update_layout(
+            title=dict(text="Déficit Nacional Proyectado vs.<br>Capacidad Planta (85 kt/año)", x=0.02),
+            height=400,
+            margin=dict(l=40, r=15, t=65, b=45)
         )
         fig.add_hline(
             y=capacidad_kt,
             line_dash="dash",
             line_color=PRIMARY_COLOR,
             line_width=2.5,
-            annotation_text="Capacidad Planta (85 kt/año)",
+            annotation_text="Planta: 85 kt/año",
             annotation_font_color="#F8FAFC" if dark_mode else "#0F172A"
         )
         render_chart(style_fig(fig), use_container_width=True)
@@ -539,20 +642,20 @@ elif choice == "4. Estudio de Localización":
                 st.metric("Emplazamiento Óptimo", ganador['candidato'])
         with k2:
             with st.container(border=True):
-                st.metric("Puntuación Máxima", f"{ganador['puntuacion_total']:.1f} / 100")
+                st.metric("Puntuación Máxima", f"{fmt_es(ganador['puntuacion_total'], 1)} / 100")
         with k3:
             with st.container(border=True):
-                st.metric("Mejor Coste H₂", f"{df_loc['coste_h2_eur_kg'].min():.2f} €/kg")
+                st.metric("Mejor Coste H₂", f"{fmt_es(df_loc['coste_h2_eur_kg'].min(), 2)} €/kg")
         with k4:
             with st.container(border=True):
-                st.metric("Menor Dist. Exolum", f"{df_loc['distancia_exolum_km'].min():.1f} km")
+                st.metric("Menor Dist. Exolum", f"{fmt_es(df_loc['distancia_exolum_km'].min(), 1)} km")
 
-        tab_radar, tab_mapa, tab_tabla = st.tabs(["🕸️ Radar Multicriterio", "🗺️ Mapa Interactivo", "📋 Tabla y Edición"])
+        tab_radar, tab_mapa, tab_tabla = st.tabs(["🕸️ Radar", "🗺️ Mapa", "📋 Tabla"])
 
         with tab_radar:
             col_r, col_b = st.columns([3, 2])
             with col_r:
-                categorias = ['Calado', 'Competitividad H₂', 'Proximidad Exolum', 'Puntuación Global']
+                categorias = ['Calado', 'Coste H₂', 'Exolum', 'Global']
                 fig_radar = go.Figure()
                 max_cal = df_loc['calado_metros'].max() or 1
                 min_h2 = df_loc['coste_h2_eur_kg'].min() or 1
@@ -579,8 +682,10 @@ elif choice == "4. Estudio de Localización":
                         radialaxis=dict(visible=True, range=[0, 100], gridcolor=grid_col, tickfont=dict(color=tick_col)),
                         angularaxis=dict(gridcolor=grid_col, tickfont=dict(color=tick_col))
                     ),
-                    height=430,
-                    title="Perfil Comparativo Normalizado (0–100)"
+                    height=420,
+                    margin=dict(l=35, r=35, t=60, b=55),
+                    legend=dict(orientation="h", yanchor="top", y=-0.12, xanchor="center", x=0.5),
+                    title=dict(text="Perfil Comparativo<br>Normalizado (0–100)", x=0.02)
                 )
                 render_chart(style_fig(fig_radar), use_container_width=True)
 
@@ -588,10 +693,18 @@ elif choice == "4. Estudio de Localización":
                 fig_bar = px.bar(
                     df_loc.sort_values('puntuacion_total', ascending=True),
                     x='puntuacion_total', y='candidato', orientation='h',
-                    text='puntuacion_total', title="Ranking Final",
+                    text='puntuacion_total',
                     color='puntuacion_total', color_continuous_scale=SCALE_GREEN
                 )
-                fig_bar.update_layout(showlegend=False, coloraxis_showscale=False, height=430)
+                fig_bar.update_layout(
+                    title=dict(text="Ranking Final", x=0.02),
+                    showlegend=False,
+                    coloraxis_showscale=False,
+                    height=420,
+                    margin=dict(l=20, r=20, t=55, b=35),
+                    xaxis_title="Puntuación",
+                    yaxis_title=""
+                )
                 render_chart(style_fig(fig_bar), use_container_width=True)
 
         with tab_mapa:
@@ -613,7 +726,7 @@ elif choice == "4. Estudio de Localización":
                     icon=folium.Icon(color="green" if es_ganador else "blue", icon="industry", prefix="fa")
                 ).add_to(m)
             add_satellite_layer(m)
-            st_folium(m, width="100%", height=450, returned_objects=[])
+            st_folium(m, use_container_width=True, height=430, returned_objects=[])
 
         with tab_tabla:
             st.dataframe(
@@ -653,29 +766,29 @@ elif choice == "5. Estudio Técnico":
         k1, k2, k3, k4 = st.columns(4)
         with k1:
             with st.container(border=True):
-                st.metric("Alimentación UCO", f"{uco:.2f} t/h")
+                st.metric("Alimentación UCO", f"{fmt_es(uco, 2)} t/h")
         with k2:
             with st.container(border=True):
-                st.metric("Consumo H₂", f"{row['consumo_h2_kg_h']:.0f} kg/h")
+                st.metric("Consumo H₂", f"{fmt_es(row['consumo_h2_kg_h'])} kg/h")
         with k3:
             with st.container(border=True):
-                st.metric("Producción HVO", f"{hvo:.2f} t/h", f"Rend: {rendimiento:.1f}%")
+                st.metric("Producción HVO", f"{fmt_es(hvo, 2)} t/h", f"Rend: {fmt_es(rendimiento, 1)} %")
         with k4:
             with st.container(border=True):
-                st.metric("Calor Recuperado", f"{vapor_mw:.2f} MW")
+                st.metric("Calor Recuperado", f"{fmt_es(vapor_mw, 2)} MW")
 
-        tab_sankey, tab_edit = st.tabs(["🔀 Diagrama de Sankey", "✏️ Datos y Edición"])
+        tab_sankey, tab_edit = st.tabs(["🔀 Sankey", "✏️ Datos"])
         with tab_sankey:
             fig_sankey = go.Figure(data=[go.Sankey(
                 node=dict(
-                    pad=20, thickness=25,
+                    pad=18, thickness=22,
                     line=dict(color="rgba(255,255,255,0.25)", width=0.5),
                     label=[
-                        f"UCO ({uco:.2f} t/h)",
-                        f"Hidrógeno ({h2_t:.2f} t/h)",
-                        "Proceso HDO + Isomerización",
-                        f"Diésel HVO ({hvo:.2f} t/h)",
-                        f"Agua, CO₂ y Gases Ligeros ({subproductos:.2f} t/h)"
+                        f"UCO ({fmt_es(uco, 2)} t/h)",
+                        f"H₂ ({fmt_es(h2_t, 2)} t/h)",
+                        "HDO + Isom.",
+                        f"HVO ({fmt_es(hvo, 2)} t/h)",
+                        f"Subprod. ({fmt_es(subproductos, 2)} t/h)"
                     ],
                     color=[SECONDARY_COLOR, ACCENT_BLUE, "#475569", PRIMARY_COLOR, NEUTRAL_COLOR]
                 ),
@@ -686,7 +799,12 @@ elif choice == "5. Estudio Técnico":
                     color=["rgba(245,158,11,0.40)", "rgba(56,189,248,0.40)", "rgba(16,185,129,0.50)", "rgba(148,163,184,0.40)"]
                 )
             )])
-            fig_sankey.update_layout(title="Flujo Másico Global de la Planta (t/h)", height=420, font_size=13)
+            fig_sankey.update_layout(
+                title=dict(text="Flujo Másico Global (t/h)", x=0.02),
+                height=400,
+                margin=dict(l=12, r=12, t=55, b=20),
+                font_size=12
+            )
             render_chart(style_fig(fig_sankey), use_container_width=True)
 
         with tab_edit:
@@ -702,7 +820,7 @@ elif choice == "5. Estudio Técnico":
 # 6. DIAGRAMA DE GANTT
 # ==============================================================================
 elif choice == "6. Diagrama de Gantt":
-    st.subheader("6. Planificación Temporal del Proyecto (Diagrama de Gantt)")
+    st.subheader("6. Planificación Temporal (Diagrama de Gantt)")
     df_gantt = load_data('gantt')
     GANTT_DIR = 'gantt_externo'
     os.makedirs(GANTT_DIR, exist_ok=True)
@@ -714,38 +832,54 @@ elif choice == "6. Diagrama de Gantt":
                 st.metric("Total de Tareas", len(df_gantt))
         with k2:
             with st.container(border=True):
-                st.metric("Avance Medio Global", f"{df_gantt['progreso'].mean():.0f} %")
+                st.metric("Avance Medio Global", f"{fmt_es(df_gantt['progreso'].mean())} %")
         with k3:
             with st.container(border=True):
                 completadas = int((df_gantt['progreso'] >= 100).sum())
                 st.metric("Tareas Completadas", f"{completadas} / {len(df_gantt)}")
 
     tab_g, tab_ext, tab_imp, tab_edit = st.tabs([
-        "📅 Cronograma Interactivo",
-        "🖼️ Gantt Externo (Imagen/PDF)",
-        "📥 Importar (Excel / CSV / XML)",
-        "✏️ Editar Tareas"
+        "📅 Cronograma",
+        "🖼️ Imagen/PDF",
+        "📥 Importar",
+        "✏️ Editar"
     ])
 
     with tab_g:
         if not df_gantt.empty:
+            df_plot = df_gantt.copy()
+            df_plot['tarea_corta'] = [
+                f"T{i+1} · {acortar(t, 18)}" for i, t in enumerate(df_plot['tarea'])
+            ]
             fig_gantt = px.timeline(
-                df_gantt,
+                df_plot,
                 x_start="fecha_inicio",
                 x_end="fecha_fin",
-                y="tarea",
+                y="tarea_corta",
                 color="fase",
-                hover_data=["responsable", "progreso"],
-                text="progreso",
-                title="Cronograma de Ejecución del Proyecto"
+                hover_name="tarea",
+                hover_data={"tarea_corta": False, "responsable": True, "progreso": True, "fase": True},
+                text="progreso"
             )
             fig_gantt.update_traces(texttemplate="%{text}%", textposition="inside")
-            fig_gantt.update_yaxes(autorange="reversed", title="")
+            fig_gantt.update_yaxes(autorange="reversed", title="", automargin=True)
             fig_gantt.update_xaxes(title="Fecha")
-            fig_gantt.update_layout(height=480, legend_title="Fase")
+            fig_gantt.update_layout(
+                title=dict(text="Cronograma de Ejecución<br>del Proyecto", x=0.02),
+                height=560,
+                margin=dict(l=10, r=12, t=60, b=105),
+                legend=dict(
+                    title="",
+                    orientation="h",
+                    yanchor="top",
+                    y=-0.20,
+                    xanchor="center",
+                    x=0.5
+                )
+            )
             render_chart(style_fig(fig_gantt), use_container_width=True)
         else:
-            st.info("La tabla 'gantt' está vacía. Importa un archivo o añade tareas en la pestaña de edición.")
+            st.info("La tabla 'gantt' está vacía. Importa un archivo o añade tareas en la pestaña Editar.")
 
     with tab_ext:
         st.markdown("Sube el diagrama de Gantt exportado directamente desde **MS Project, PRESTO, GanttProject o Excel**.")
@@ -774,7 +908,7 @@ elif choice == "6. Diagrama de Gantt":
         zoom_gantt = c_z.toggle("Activar zoom interactivo (Plotly)", value=False, key="zoom_gantt")
         if os.path.exists(pdf_guardado):
             with open(pdf_guardado, "rb") as f_pdf:
-                c_d.download_button("📄 Descargar Gantt PDF", f_pdf.read(), "Diagrama_Gantt_HVO.pdf", "application/pdf")
+                c_d.download_button("📄 Descargar PDF", f_pdf.read(), "Diagrama_Gantt_HVO.pdf", "application/pdf")
 
         if imgs_guardadas:
             ruta_img = imgs_guardadas[0]
@@ -782,7 +916,7 @@ elif choice == "6. Diagrama de Gantt":
                 img_obj = Image.open(ruta_img)
                 fig_gi = px.imshow(np.array(img_obj))
                 fig_gi.update_xaxes(showticklabels=False).update_yaxes(showticklabels=False)
-                fig_gi.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=560)
+                fig_gi.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=540)
                 render_chart(style_fig(fig_gi), use_container_width=True)
             else:
                 st.image(ruta_img, use_container_width=True)
@@ -790,7 +924,7 @@ elif choice == "6. Diagrama de Gantt":
             st.info("Aún no has subido ningún Gantt externo en formato imagen o PDF.")
 
     with tab_imp:
-        st.markdown("Importa tareas desde **Excel (`.xlsx`)**, **CSV (`.csv`)** o **XML de MS Project / GanttProject (`.xml`)** para generar el cronograma interactivo.")
+        st.markdown("Importa tareas desde **Excel (`.xlsx`)**, **CSV (`.csv`)** o **XML de MS Project / GanttProject (`.xml`)**.")
         archivo_datos = st.file_uploader("Seleccionar archivo de cronograma", type=["xlsx", "csv", "xml"], key="up_gantt_data")
 
         if archivo_datos is not None:
@@ -888,14 +1022,25 @@ elif choice == "7. Anexos":
     df_imp = load_data('impacto_ambiental')
 
     tab_idx, tab_em, tab_seveso = st.tabs([
-        "📑 Índice de Anexos",
-        "🌱 Anexo EIA (Emisiones RED III)",
-        "☢️ Anexo Seguridad (Radios SEVESO III)"
+        "📑 Índice",
+        "🌱 EIA (RED III)",
+        "☢️ SEVESO III"
     ])
 
     with tab_idx:
         if not df_anx.empty:
-            st.dataframe(df_anx, use_container_width=True, hide_index=True)
+            st.dataframe(
+                df_anx,
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "id": None,
+                    "codigo": st.column_config.TextColumn("Código", width="small"),
+                    "titulo": st.column_config.TextColumn("Título", width="medium"),
+                    "estado": st.column_config.TextColumn("Estado", width="small"),
+                    "descripcion": st.column_config.TextColumn("Descripción", width="medium"),
+                }
+            )
         st.markdown("##### Gestionar Anexos")
         edited_anx = st.data_editor(
             df_anx, num_rows="dynamic", use_container_width=True, disabled=["id"],
@@ -919,13 +1064,13 @@ elif choice == "7. Anexos":
             k1, k2, k3 = st.columns(3)
             with k1:
                 with st.container(border=True):
-                    st.metric("Emisiones Evitadas", f"{evitadas:,.0f} t CO₂/año")
+                    st.metric("Emisiones Evitadas", f"{fmt_es(evitadas)} t CO₂/año")
             with k2:
                 with st.container(border=True):
-                    st.metric("Reducción vs. Diésel Fósil", f"{reduccion_pct:.1f} %", "Umbral RED III: 65%")
+                    st.metric("Reducción vs. Fósil", f"{fmt_es(reduccion_pct, 1)} %", "Umbral RED III: 65 %")
             with k3:
                 with st.container(border=True):
-                    st.metric("Factor Emisión HVO", f"{hvo_f:.1f} g CO₂eq/MJ", f"Base: {base:.1f}")
+                    st.metric("Factor Emisión HVO", f"{fmt_es(hvo_f, 1)} g CO₂eq/MJ", f"Base: {fmt_es(base, 1)}")
 
             col_g, col_c = st.columns(2)
             with col_g:
@@ -933,7 +1078,7 @@ elif choice == "7. Anexos":
                     mode="gauge+number+delta",
                     value=reduccion_pct,
                     delta={'reference': 65, 'suffix': '% vs RED III'},
-                    title={'text': "% Reducción de Emisiones GEI"},
+                    title={'text': "% Reducción GEI"},
                     gauge={
                         'axis': {'range': [0, 100], 'tickcolor': "#CBD5E1" if dark_mode else "#334155"},
                         'bar': {'color': PRIMARY_COLOR},
@@ -941,18 +1086,24 @@ elif choice == "7. Anexos":
                         'threshold': {'line': {'color': "#EF4444", 'width': 4}, 'thickness': 0.75, 'value': 65}
                     }
                 ))
-                fig_gauge.update_layout(height=360)
+                fig_gauge.update_layout(height=350, margin=dict(l=20, r=20, t=55, b=20))
                 render_chart(style_fig(fig_gauge), use_container_width=True)
             with col_c:
                 fig_ef = px.bar(
-                    x=['Diésel Fósil (Base)', 'Diésel Renovable (HVO)'],
+                    x=['Diésel Fósil', 'Diésel HVO'],
                     y=[base, hvo_f],
-                    text=[f"{base:.1f}", f"{hvo_f:.1f}"],
-                    title="Factor de Emisión (g CO₂eq/MJ)",
+                    text=[fmt_es(base, 1), fmt_es(hvo_f, 1)],
                     color=['Fósil', 'HVO'],
                     color_discrete_map={'Fósil': NEUTRAL_COLOR, 'HVO': PRIMARY_COLOR}
                 )
-                fig_ef.update_layout(showlegend=False, height=360, xaxis_title="", yaxis_title="g CO₂eq/MJ")
+                fig_ef.update_layout(
+                    title=dict(text="Factor de Emisión<br>(g CO₂eq/MJ)", x=0.02),
+                    showlegend=False,
+                    height=350,
+                    margin=dict(l=40, r=15, t=60, b=35),
+                    xaxis_title="",
+                    yaxis_title="g CO₂eq/MJ"
+                )
                 render_chart(style_fig(fig_ef), use_container_width=True)
 
             with st.expander("✏️ Editar datos de Impacto Ambiental"):
@@ -975,13 +1126,13 @@ elif choice == "7. Anexos":
         folium.Circle(location=centro, radius=radio_intervencion, color="#EF4444", fill=True, fill_opacity=0.38, tooltip=f"Zona de Intervención ({radio_intervencion} m)").add_to(m_sev)
         folium.Marker(location=centro, tooltip="Planta HVO (Centro de Riesgo)", icon=folium.Icon(color="red", icon="warning", prefix="fa")).add_to(m_sev)
         add_satellite_layer(m_sev)
-        st_folium(m_sev, width="100%", height=450, returned_objects=[])
+        st_folium(m_sev, use_container_width=True, height=430, returned_objects=[])
 
 # ==============================================================================
 # 8. PLANOS
 # ==============================================================================
 elif choice == "8. Planos":
-    st.subheader("8. Documentación Gráfica y Planos del Proyecto")
+    st.subheader("8. Documentación Gráfica y Planos")
     df_planos = load_data('planos')
 
     cubiertas = df_planos['categoria'].nunique() if not df_planos.empty else 0
@@ -994,16 +1145,16 @@ elif choice == "8. Planos":
             st.metric("Total Planos Cargados", len(df_planos))
     with k3:
         with st.container(border=True):
-            st.metric("Progreso Documentación", f"{(cubiertas/len(CATEGORIAS_PLANOS))*100:.0f} %")
+            st.metric("Progreso Documentación", f"{fmt_es((cubiertas/len(CATEGORIAS_PLANOS))*100)} %")
 
-    tab_ver, tab_subir, tab_lista = st.tabs(["🖼️ Visor de Planos", "⬆️ Subir Plano", "📋 Índice Completo (13 Categorías)"])
+    tab_ver, tab_subir, tab_lista = st.tabs(["🖼️ Visor", "⬆️ Subir", "📋 Índice (13)"])
 
     with tab_ver:
         cat_sel = st.selectbox("Filtrar por apartado de planos", ["Todas las categorías"] + CATEGORIAS_PLANOS)
         modo_zoom = st.toggle("Activar zoom interactivo (Plotly) para inspeccionar cotas", value=False)
 
         if df_planos.empty:
-            st.info("Todavía no has subido ningún plano. Ve a la pestaña **⬆️ Subir Plano** para añadir el primero.")
+            st.info("Todavía no has subido ningún plano. Ve a la pestaña **⬆️ Subir** para añadir el primero.")
         else:
             df_filt = df_planos if cat_sel == "Todas las categorías" else df_planos[df_planos['categoria'] == cat_sel]
             if df_filt.empty:
@@ -1021,7 +1172,7 @@ elif choice == "8. Planos":
                             if p['ruta_pdf'] and os.path.exists(p['ruta_pdf']):
                                 with open(p['ruta_pdf'], "rb") as f_pdf:
                                     st.download_button(
-                                        "📄 Descargar PDF",
+                                        "📄 PDF",
                                         data=f_pdf.read(),
                                         file_name=os.path.basename(p['ruta_pdf']),
                                         mime="application/pdf",
@@ -1037,7 +1188,7 @@ elif choice == "8. Planos":
                                 img = Image.open(p['ruta_imagen'])
                                 fig_img = px.imshow(np.array(img))
                                 fig_img.update_xaxes(showticklabels=False).update_yaxes(showticklabels=False)
-                                fig_img.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=580)
+                                fig_img.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=540)
                                 render_chart(style_fig(fig_img), use_container_width=True, key=f"zoom_{p['id']}")
                             else:
                                 st.image(p['ruta_imagen'], use_container_width=True)
@@ -1088,7 +1239,7 @@ elif choice == "8. Planos":
             n = int((df_planos['categoria'] == cat).sum()) if not df_planos.empty else 0
             resumen.append({
                 "Apartado": cat,
-                "Planos subidos": n,
+                "Planos": n,
                 "Estado": "✅ Cargado" if n > 0 else "⏳ Pendiente"
             })
         st.dataframe(pd.DataFrame(resumen), use_container_width=True, hide_index=True)
@@ -1097,7 +1248,7 @@ elif choice == "8. Planos":
 # 9. PRESUPUESTO
 # ==============================================================================
 elif choice == "9. Presupuesto":
-    st.subheader("9. Presupuesto: Estimación de CAPEX y OPEX")
+    st.subheader("9. Presupuesto: CAPEX y OPEX")
     df_pres = load_data('presupuesto')
 
     if not df_pres.empty:
@@ -1108,38 +1259,79 @@ elif choice == "9. Presupuesto":
         k1, k2, k3 = st.columns(3)
         with k1:
             with st.container(border=True):
-                st.metric("CAPEX Total Estimado", f"{total_capex/1000:.2f} M€")
+                st.metric("CAPEX Total Estimado", f"{fmt_es(total_capex / 1000, 2)} M€")
         with k2:
             with st.container(border=True):
-                st.metric("OPEX Anual Equipos", f"{total_opex/1000:.2f} M€/año")
+                st.metric("OPEX Anual Equipos", f"{fmt_es(total_opex / 1000, 2)} M€/año")
         with k3:
             with st.container(border=True):
-                st.metric("Mayor Partida CAPEX", top_eq['equipo'], f"{top_eq['coste_capex_k_eur']:,.0f} k€")
+                st.metric(
+                    "Mayor Partida CAPEX",
+                    top_eq['equipo'],
+                    f"{fmt_es(top_eq['coste_capex_k_eur'])} k€"
+                )
 
-        tab_vis, tab_edit = st.tabs(["📊 Desglose CAPEX / OPEX", "✏️ Tabla y Edición"])
+        tab_vis, tab_edit = st.tabs(["📊 Desglose", "✏️ Tabla"])
 
         with tab_vis:
             col_t, col_b = st.columns(2)
             with col_t:
                 fig_tree = px.treemap(
-                    df_pres, path=['equipo'], values='coste_capex_k_eur',
-                    title="Distribución del CAPEX por Unidad (k€)",
-                    color='coste_capex_k_eur', color_continuous_scale=SCALE_GREEN
+                    df_pres,
+                    path=['equipo'],
+                    values='coste_capex_k_eur',
+                    color='coste_capex_k_eur',
+                    color_continuous_scale=SCALE_GREEN
                 )
-                fig_tree.update_layout(height=420)
+                fig_tree.update_traces(
+                    texttemplate="<b>%{label}</b><br>%{value:,.0f} k€ (%{percentRoot:.1%})",
+                    hovertemplate="<b>%{label}</b><br>CAPEX: %{value:,.0f} k€<br>Peso: %{percentRoot:.1%}<extra></extra>"
+                )
+                fig_tree.update_coloraxes(showscale=False)
+                fig_tree.update_layout(
+                    title=dict(text="Distribución del CAPEX<br>por Unidad (k€)", x=0.02),
+                    height=420,
+                    margin=dict(l=8, r=8, t=60, b=10)
+                )
                 render_chart(style_fig(fig_tree), use_container_width=True)
 
             with col_b:
+                df_pres_plot = df_pres.copy()
+                df_pres_plot['equipo_corto'] = [acortar(e, 20) for e in df_pres_plot['equipo']]
                 fig_comp = go.Figure()
-                fig_comp.add_trace(go.Bar(y=df_pres['equipo'], x=df_pres['coste_capex_k_eur'], name="CAPEX (k€)", orientation='h', marker_color=PRIMARY_COLOR))
-                fig_comp.add_trace(go.Bar(y=df_pres['equipo'], x=df_pres['coste_opex_anual_k_eur'], name="OPEX anual (k€)", orientation='h', marker_color=SECONDARY_COLOR))
-                fig_comp.update_layout(title="Comparativa CAPEX vs. OPEX por Unidad", barmode="group", height=420, legend=dict(orientation="h", y=-0.2))
+                fig_comp.add_trace(go.Bar(
+                    y=df_pres_plot['equipo_corto'],
+                    x=df_pres_plot['coste_capex_k_eur'],
+                    customdata=df_pres_plot['equipo'],
+                    hovertemplate="<b>%{customdata}</b><br>CAPEX: %{x:,.0f} k€<extra></extra>",
+                    name="CAPEX (k€)",
+                    orientation='h',
+                    marker_color=PRIMARY_COLOR
+                ))
+                fig_comp.add_trace(go.Bar(
+                    y=df_pres_plot['equipo_corto'],
+                    x=df_pres_plot['coste_opex_anual_k_eur'],
+                    customdata=df_pres_plot['equipo'],
+                    hovertemplate="<b>%{customdata}</b><br>OPEX anual: %{x:,.0f} k€<extra></extra>",
+                    name="OPEX anual (k€)",
+                    orientation='h',
+                    marker_color=SECONDARY_COLOR
+                ))
+                fig_comp.update_layout(
+                    title=dict(text="Comparativa CAPEX vs.<br>OPEX por Unidad (k€)", x=0.02),
+                    barmode="group",
+                    height=420,
+                    margin=dict(l=10, r=15, t=60, b=60),
+                    legend=dict(orientation="h", yanchor="top", y=-0.18, xanchor="center", x=0.5)
+                )
+                fig_comp.update_yaxes(automargin=True)
                 render_chart(style_fig(fig_comp), use_container_width=True)
 
         with tab_edit:
             st.dataframe(
                 df_pres, use_container_width=True, hide_index=True,
                 column_config={
+                    "id": None,
                     "equipo": "Unidad / Equipo",
                     "coste_capex_k_eur": st.column_config.NumberColumn("CAPEX", format="%.1f k€"),
                     "coste_opex_anual_k_eur": st.column_config.NumberColumn("OPEX Anual", format="%.1f k€"),
