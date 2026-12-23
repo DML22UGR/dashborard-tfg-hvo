@@ -256,10 +256,14 @@ CSS_LIGHT = f"""
         border: 1px solid rgba(15, 23, 42, 0.15) !important;
         border-radius: 8px !important;
     }}
-    [data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%);
-        border-right: 1px solid rgba(15, 23, 42, 0.08);
+        section[data-testid="stSidebar"],
+    section[data-testid="stSidebar"] > div:first-child,
+    [data-testid="stSidebarContent"] {{
+        background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%) !important;
+        background-color: #F1F5F9 !important;
+        border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
     }}
+
     [data-testid="stSidebar"] * {{
         color: #1E293B;
     }}
